@@ -7,4 +7,14 @@ records_verified: 4096 (0 schema errors, 0 bound violations)
   shard=1 n= 64 rows=1024 Y_mean=1.0566 (z=+1.04) Y_med=0.4268 Y_var=3.5251/3.0497 near_zero=37/1024 amb_mean=0.8172 amb_med=0.5015 amb_iqr=[0.3505,0.8457] amb_max=14.4795 prist_share_med=0.6003 max_part=1.0e-06 max_amb_rel=7.07e-06
   shard=2 n=128 rows=1024 Y_mean=0.9943 (z=-0.15) Y_med=0.5941 Y_var=1.4062/1.5248 near_zero=4/1024 amb_mean=0.7762 amb_med=0.5855 amb_iqr=[0.4182,0.9065] amb_max=6.0433 prist_share_med=0.4914 max_part=1.0e-06 max_amb_rel=6.24e-06
   shard=3 n=256 rows=1024 Y_mean=0.9580 (z=-1.54) Y_med=0.7329 Y_var=0.6680/0.7624 near_zero=0/1024 amb_mean=0.7484 amb_med=0.6331 amb_iqr=[0.4748,0.8983] amb_max=3.3056 prist_share_med=0.4269 max_part=1.0e-06 max_amb_rel=6.51e-06
-tamper_tests_rejected: 12/12
+calibrated_R0_8.1kpc: D_1yr=0.000238pc w_cal=[1.185e-04,1.185e-03]pc
+  cal=GK26_fid_n100 n=100 L=0.05 f_p=0.08 f_b=0.2806 f_d=0.6394 E_famb=0.7194 mc_mean=0.6940 med=0.6073 q16_84=[0.3137,1.0811] Y_med=0.825 Var_Y1=44.62 zero=0.000
+  cal=GK26_fid_n256 n=256 L=0.05 f_p=0.08 f_b=0.2806 f_d=0.6394 E_famb=0.7194 mc_mean=0.7446 med=0.7010 q16_84=[0.4871,1.0008] Y_med=0.971 Var_Y1=44.62 zero=0.000
+  cal=GK26_fid_n256_L0.10 n=512 L=0.10 f_p=0.08 f_b=0.2806 f_d=0.6394 E_famb=0.7194 mc_mean=0.7014 med=0.6979 q16_84=[0.4262,0.9610] Y_med=0.966 Var_Y1=90.25 zero=0.000
+  cal=GK26_fid_n500 n=500 L=0.05 f_p=0.08 f_b=0.2806 f_d=0.6394 E_famb=0.7194 mc_mean=0.7251 med=0.7109 q16_84=[0.5387,0.9073] Y_med=0.987 Var_Y1=44.62 zero=0.000
+  cal=GK26_diskred_n256 n=256 L=0.05 f_p=0.08 f_b=0.2970 f_d=0.6230 E_famb=0.7030 mc_mean=0.6980 med=0.6759 q16_84=[0.4251,0.9542] Y_med=0.956 Var_Y1=44.62 zero=0.000
+  cal=GK26_nodisk_n256 n=256 L=0.05 f_p=0.08 f_b=0.3323 f_d=0.5877 E_famb=0.6677 mc_mean=0.6609 med=0.6240 q16_84=[0.4342,0.9024] Y_med=0.926 Var_Y1=44.62 zero=0.000
+  cal=GK26_wide_w_n256 n=256 L=0.05 f_p=0.08 f_b=0.2806 f_d=0.6394 E_famb=0.7194 mc_mean=0.7066 med=0.6124 q16_84=[0.2550,1.1311] Y_med=0.833 Var_Y1=182.52 zero=0.000
+  cal=OH24_highdis_n256 n=256 L=0.05 f_p=0.08 f_b=0.1100 f_d=0.8100 E_famb=0.8900 mc_mean=0.8956 med=0.8450 q16_84=[0.5545,1.2155] Y_med=0.944 Var_Y1=44.62 zero=0.000
+  cal=OH24_highdis_n500 n=500 L=0.05 f_p=0.08 f_b=0.1100 f_d=0.8100 E_famb=0.8900 mc_mean=0.8853 med=0.8594 q16_84=[0.6454,1.1167] Y_med=0.962 Var_Y1=44.62 zero=0.000
+tamper_tests_rejected: 15/15

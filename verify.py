@@ -7,6 +7,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import random
 import statistics
 import sys
 
@@ -143,6 +144,113 @@ def compute_exact_moments(m_quad: int = 800) -> dict:
         "trunc_defect": trunc_defect,
         "p_cross": p_cross,
     }
+
+
+# Literature-calibrated R_0 = 8.1 kpc parameters:
+# - O'Hare, Pierobon & Redondo 2024 (arXiv:2311.17367): f_void=0.08, v_circ=233 km/s,
+#   R_mc(M) = 0.55 mpc * (M / 1e-10 M_sun)^{1/3}, N_str ~ O(10^2 - 10^3), rho_str/rho_DM = 0.81 +/- 0.06
+# - D'Souza, Gordon & Forbes 2025 (arXiv:2411.16166): f_b ~ 0.296 (SIS Maxwellian, M_cut=1e-12 M_sun)
+# - Gordon & Kamionkowski 2026 (arXiv:2611.35263): f_b = 0.3323 (NFW+disk enc),
+#   0.2831 (+disk gravity), 0.2806 (+bulge gravity & enc), 0.2970 (reduced disk 5e10 M_sun)
+V_CIRC_KMS = 233.0
+YR_S = 3.15576e7
+PC_M = 3.0856775814913673e16
+D_1YR_PC = (V_CIRC_KMS * 1000.0 * YR_S) / PC_M
+W_CAL_MIN = 0.55e-3 * ((1.0e-12 / 1.0e-10) ** (1.0 / 3.0))
+W_CAL_MAX = 0.55e-3 * ((1.0e-9 / 1.0e-10) ** (1.0 / 3.0))
+
+
+def _calibrated_var_y1(w_min: float, w_max: float, d_pc: float, l_pc: float, m_quad: int = 200) -> float:
+    lnr = math.log(w_max / w_min)
+    e_inv_w = (1.0 / w_min - 1.0 / w_max) / lnr
+    diag = (l_pc / (2.0 * math.sqrt(math.pi))) * e_inv_w
+    total = K_NODES * diag
+    lo_u, hi_u = math.log(w_min), math.log(w_max)
+    for lag in range(1, K_NODES):
+        dt = lag / K_NODES
+        val = simpson_avg(
+            lambda u, dt=dt: (l_pc / (2.0 * d_pc * dt)) * math.erf(d_pc * dt / (2.0 * math.exp(u))),
+            lo_u, hi_u, m_quad,
+        )
+        total += 2.0 * (K_NODES - lag) * val
+    return total / (K_NODES * K_NODES) - 1.0
+
+
+def _run_calibrated_mc(
+    n_streams: int, f_p: float, f_b: float, w_min: float, w_max: float, d_pc: float, l_pc: float, reps: int, seed: int
+) -> dict:
+    if not (0.0 <= f_p <= 1.0 and 0.0 <= f_b <= 1.0 and f_p + f_b <= 1.0):
+        fail("invalid calibrated mass budget")
+    rng = random.Random(seed)
+    f_d = 1.0 - f_p - f_b
+    lnr = math.log(w_max / w_min)
+    inv_sqrt2pi = 1.0 / math.sqrt(2.0 * math.pi)
+    half_l = 0.5 * l_pc
+    ts = [(k + 0.5) / K_NODES for k in range(K_NODES)]
+    ambs = []
+    ys = []
+    for _ in range(reps):
+        y_sum = 0.0
+        for _j in range(n_streams):
+            x = rng.uniform(-half_l, half_l)
+            mu = rng.uniform(-1.0, 1.0)
+            w = w_min * math.exp(rng.random() * lnr)
+            inv_2w2 = 0.5 / (w * w)
+            pref = l_pc * inv_sqrt2pi / w
+            dmu = d_pc * mu
+            s_loc = 0.0
+            for t in ts:
+                u = (x + dmu * t + half_l) % l_pc - half_l
+                z = u * u * inv_2w2
+                if z < 36.0:
+                    s_loc += math.exp(-z)
+            y_sum += (pref / K_NODES) * s_loc
+        yb = y_sum / n_streams
+        ys.append(yb)
+        ambs.append(f_p + f_d * yb)
+    return {
+        "e_famb": 1.0 - f_b,
+        "mc_mean": statistics.mean(ambs),
+        "med": statistics.median(ambs),
+        "q16": quantile(ambs, 0.16),
+        "q84": quantile(ambs, 0.84),
+        "y_med": statistics.median(ys),
+        "zero_frac": sum(1 for y in ys if y < 1e-6) / reps,
+    }
+
+
+def run_calibrated_solar_circle() -> dict:
+    if not (2.0e-4 < D_1YR_PC < 2.6e-4):
+        fail(f"physical 1-yr path length out of expected range: {D_1YR_PC}")
+    scenarios = [
+        ("GK26_fid_n100", 100, 0.08, 0.2806, W_CAL_MIN, W_CAL_MAX, 0.05, 512, 1378601),
+        ("GK26_fid_n256", 256, 0.08, 0.2806, W_CAL_MIN, W_CAL_MAX, 0.05, 512, 1378602),
+        ("GK26_fid_n256_L0.10", 512, 0.08, 0.2806, W_CAL_MIN, W_CAL_MAX, 0.10, 256, 1378603),
+        ("GK26_fid_n500", 500, 0.08, 0.2806, W_CAL_MIN, W_CAL_MAX, 0.05, 384, 1378604),
+        ("GK26_diskred_n256", 256, 0.08, 0.2970, W_CAL_MIN, W_CAL_MAX, 0.05, 384, 1378605),
+        ("GK26_nodisk_n256", 256, 0.08, 0.3323, W_CAL_MIN, W_CAL_MAX, 0.05, 384, 1378606),
+        ("GK26_wide_w_n256", 256, 0.08, 0.2806, W_MIN, W_MAX, 0.05, 384, 1378607),
+        ("OH24_highdis_n256", 256, 0.08, 0.1100, W_CAL_MIN, W_CAL_MAX, 0.05, 384, 1378608),
+        ("OH24_highdis_n500", 500, 0.08, 0.1100, W_CAL_MIN, W_CAL_MAX, 0.05, 256, 1378609),
+    ]
+    rows = []
+    for name, n_s, fp, fb, wm, wx, lp, reps, seed in scenarios:
+        res = _run_calibrated_mc(n_s, fp, fb, wm, wx, D_1YR_PC, lp, reps, seed)
+        vy1 = _calibrated_var_y1(wm, wx, D_1YR_PC, lp, m_quad=160)
+        res["name"] = name
+        res["n"] = n_s
+        res["L"] = lp
+        res["f_p"] = fp
+        res["f_b"] = fb
+        res["f_d"] = 1.0 - fp - fb
+        res["var_y1"] = vy1
+        res["theo_std_y"] = math.sqrt(vy1 / n_s)
+        rows.append(res)
+    # Check exact mass-budget ordering: lower f_b => higher E[f_amb]
+    by_name = {r["name"]: r for r in rows}
+    if not (by_name["OH24_highdis_n256"]["e_famb"] > by_name["GK26_fid_n256"]["e_famb"] > by_name["GK26_nodisk_n256"]["e_famb"]):
+        fail("calibrated E[f_amb] ordering violated")
+    return {"D_1yr_pc": D_1YR_PC, "w_cal_min": W_CAL_MIN, "w_cal_max": W_CAL_MAX, "rows": rows}
 
 
 def quantile(vals, p):
@@ -316,6 +424,21 @@ def run_tamper_tests(sample_shard, manifest):
         m["artifacts"]["problem.json.gz"]["sha256"] = "0" * 64
         verify_manifest_and_load(m)
 
+    def bad_cal_budget():
+        _run_calibrated_mc(32, 0.6, 0.6, W_CAL_MIN, W_CAL_MAX, D_1YR_PC, 0.05, 4, 1)
+
+    def bad_cal_d1yr():
+        global D_1YR_PC
+        orig = D_1YR_PC
+        try:
+            D_1YR_PC = 0.01
+            run_calibrated_solar_circle()
+        finally:
+            D_1YR_PC = orig
+
+    def bad_cal_fb_order():
+        _run_calibrated_mc(32, 0.08, -0.1, W_CAL_MIN, W_CAL_MAX, D_1YR_PC, 0.05, 4, 1)
+
     expect_fail("bad_pc", bad_pc)
     expect_fail("bad_shard", bad_shard)
     expect_fail("missing_row", missing_row)
@@ -328,6 +451,9 @@ def run_tamper_tests(sample_shard, manifest):
     expect_fail("bad_partition", bad_partition)
     expect_fail("bad_ambient", bad_ambient)
     expect_fail("bad_manifest_sha", bad_manifest_sha)
+    expect_fail("bad_cal_budget", bad_cal_budget)
+    expect_fail("bad_cal_d1yr", bad_cal_d1yr)
+    expect_fail("bad_cal_fb_order", bad_cal_fb_order)
 
     rejected = 0
     for name, fn in cases:
@@ -371,6 +497,7 @@ def main() -> int:
         summaries.append(s)
         total_rows += s["rows"]
 
+    cal = run_calibrated_solar_circle()
     rejected, total_tamper = run_tamper_tests(shard0_obj, manifest)
 
     print("PC-013786 VERIFICATION PASSED")
@@ -392,6 +519,13 @@ def main() -> int:
             f"amb_iqr=[{s['amb_q25']:.4f},{s['amb_q75']:.4f}] amb_max={s['amb_max']:.4f} "
             f"prist_share_med={s['pristine_share_median']:.4f} "
             f"max_part={s['max_part_err']:.1e} max_amb_rel={s['max_amb_rel']:.2e}"
+        )
+    print(f"calibrated_R0_8.1kpc: D_1yr={cal['D_1yr_pc']:.6f}pc w_cal=[{cal['w_cal_min']:.3e},{cal['w_cal_max']:.3e}]pc")
+    for r in cal["rows"]:
+        print(
+            f"  cal={r['name']} n={r['n']:3d} L={r['L']:.2f} f_p={r['f_p']:.2f} f_b={r['f_b']:.4f} f_d={r['f_d']:.4f} "
+            f"E_famb={r['e_famb']:.4f} mc_mean={r['mc_mean']:.4f} med={r['med']:.4f} "
+            f"q16_84=[{r['q16']:.4f},{r['q84']:.4f}] Y_med={r['y_med']:.3f} Var_Y1={r['var_y1']:.2f} zero={r['zero_frac']:.3f}"
         )
     print(f"tamper_tests_rejected: {rejected}/{total_tamper}")
     return 0

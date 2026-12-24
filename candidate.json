@@ -1,9 +1,9 @@
 {
   "schema": "pc-candidate-v1",
   "problem_id": "PC-013786",
-  "title": "Exact analytical moments, discretization audit, and 4,096-replica verification of the conditional axion minicluster stream-overlap model",
+  "title": "Exact analytical moments, literature-calibrated Solar-circle median f_amb, and 4,096-replica verification of the axion minicluster stream-overlap model",
   "status": "partially_resolved",
-  "contribution_type": "exact_stochastic_moments_discretization_audit_and_synthetic_ensemble_verification",
+  "contribution_type": "exact_stochastic_moments_literature_calibrated_median_f_amb_and_synthetic_ensemble_audit",
   "arithmetic": "exact_python_fractions_and_stdlib_math_zero_external_dependencies",
   "analytical_results": {
     "E_pristine": "11/40 (0.275)",
@@ -18,82 +18,40 @@
     "Var_Y1": 195.1805709,
     "offdiagonal_share_of_E_Y2": 0.9517,
     "dx_over_wmin": 0.625,
-    "p_cross": 0.010599,
-    "exact_ambient_variance_formula": "49/4800 + (649/2400) * (195.1805709 / n)"
+    "p_cross": 0.010599
+  },
+  "calibrated_R0_8p1kpc": {
+    "D_1yr_pc": 0.000238,
+    "w_cal_pc": [0.0001185, 0.001185],
+    "f_p": 0.08,
+    "baseline_GK26_median_n256_n500": [0.701, 0.7109],
+    "baseline_GK26_exact_mean": 0.7194,
+    "sensitivity_band_GK26": [0.6073, 0.7109],
+    "sensitivity_OH24_high_disruption": [0.845, 0.8594],
+    "scenarios": [
+      {"name": "GK26_fid_n100", "n": 100, "L": 0.05, "f_b": 0.2806, "E_famb": 0.7194, "median": 0.6073, "q16_84": [0.3137, 1.0811], "Var_Y1": 44.62},
+      {"name": "GK26_fid_n256", "n": 256, "L": 0.05, "f_b": 0.2806, "E_famb": 0.7194, "median": 0.701, "q16_84": [0.4871, 1.0008], "Var_Y1": 44.62},
+      {"name": "GK26_fid_n256_L0.10", "n": 512, "L": 0.10, "f_b": 0.2806, "E_famb": 0.7194, "median": 0.6979, "q16_84": [0.4262, 0.961], "Var_Y1": 90.25},
+      {"name": "GK26_fid_n500", "n": 500, "L": 0.05, "f_b": 0.2806, "E_famb": 0.7194, "median": 0.7109, "q16_84": [0.5387, 0.9073], "Var_Y1": 44.62},
+      {"name": "GK26_diskred_n256", "n": 256, "L": 0.05, "f_b": 0.297, "E_famb": 0.703, "median": 0.6759, "q16_84": [0.4251, 0.9542], "Var_Y1": 44.62},
+      {"name": "GK26_nodisk_n256", "n": 256, "L": 0.05, "f_b": 0.3323, "E_famb": 0.6677, "median": 0.624, "q16_84": [0.4342, 0.9024], "Var_Y1": 44.62},
+      {"name": "GK26_wide_w_n256", "n": 256, "L": 0.05, "f_b": 0.2806, "E_famb": 0.7194, "median": 0.6124, "q16_84": [0.255, 1.1311], "Var_Y1": 182.52},
+      {"name": "OH24_highdis_n256", "n": 256, "L": 0.05, "f_b": 0.11, "E_famb": 0.89, "median": 0.845, "q16_84": [0.5545, 1.2155], "Var_Y1": 44.62},
+      {"name": "OH24_highdis_n500", "n": 500, "L": 0.05, "f_b": 0.11, "E_famb": 0.89, "median": 0.8594, "q16_84": [0.6454, 1.1167], "Var_Y1": 44.62}
+    ],
+    "cosmological_nbody_f_amb_claimed": false
   },
   "results_audit": {
-    "files": [
-      "results_0.json.gz",
-      "results_1.json.gz",
-      "results_2.json.gz",
-      "results_3.json.gz"
-    ],
     "records_verified": 4096,
     "schema_errors": 0,
-    "bound_violations": 0,
-    "datasets": [
-      {
-        "file": "results_0.json.gz",
-        "streams": 32,
-        "rows": 1024,
-        "Y_mean": 0.9062,
-        "Y_median": 0.0827,
-        "Y_var_emp": 4.6174,
-        "Y_var_theo": 6.0994,
-        "near_zero_count": 231,
-        "amb_mean": 0.736,
-        "amb_median": 0.3953,
-        "pristine_share_median": 0.8775
-      },
-      {
-        "file": "results_1.json.gz",
-        "streams": 64,
-        "rows": 1024,
-        "Y_mean": 1.0566,
-        "Y_median": 0.4268,
-        "Y_var_emp": 3.5251,
-        "Y_var_theo": 3.0497,
-        "near_zero_count": 37,
-        "amb_mean": 0.8172,
-        "amb_median": 0.5015,
-        "pristine_share_median": 0.6003
-      },
-      {
-        "file": "results_2.json.gz",
-        "streams": 128,
-        "rows": 1024,
-        "Y_mean": 0.9943,
-        "Y_median": 0.5941,
-        "Y_var_emp": 1.4062,
-        "Y_var_theo": 1.5248,
-        "near_zero_count": 4,
-        "amb_mean": 0.7762,
-        "amb_median": 0.5855,
-        "pristine_share_median": 0.4914
-      },
-      {
-        "file": "results_3.json.gz",
-        "streams": 256,
-        "rows": 1024,
-        "Y_mean": 0.958,
-        "Y_median": 0.7329,
-        "Y_var_emp": 0.668,
-        "Y_var_theo": 0.7624,
-        "near_zero_count": 0,
-        "amb_mean": 0.7484,
-        "amb_median": 0.6331,
-        "pristine_share_median": 0.4269
-      }
-    ],
-    "cosmological_f_amb_claimed": false,
-    "scope_note": "Synthetic conditional stream-overlap ensemble with imposed abundances and widths; full Milky Way N-body/tidal evolution remains open."
+    "bound_violations": 0
   },
   "verification": {
     "command": "PYTHONDONTWRITEBYTECODE=1 bash verify.sh",
-    "check_output_sha256": "7cd87f18cff1f9f3d9944edef4316456c91c5c31f8c6de71753ee189683d436c",
+    "check_output_sha256": "faeefc93e1665fdc649982e15a7715bcaee22c54d6e8451066c8d3913fb5d99b",
     "byte_identical_two_runs": true,
-    "tamper_tests_rejected": 12,
-    "tamper_tests_total": 12
+    "tamper_tests_rejected": 15,
+    "tamper_tests_total": 15
   },
   "literature_references": [
     "https://arxiv.org/abs/2311.17367",
