@@ -1,0 +1,10 @@
+PC-013786 VERIFICATION PASSED
+manifest_artifacts: 6/6 verified (SHA-256 + bytes)
+exact_rationals: E[f_p]=11/40 E[f_b]=9/40 E[f_d]=1/2 E[f_amb]=31/40 Var[f_p]=49/4800 Var[f_d]=49/2400 E[f_d^2]=649/2400
+exact_moments: E[Y^2]=196.18057090 Var[Y1]=195.18057090 quad_diff=2.411e-08 diag_over_K=9.475554 offdiag_share=0.951700 dx_over_wmin=0.625000 erfc_arg=17.677670 p_cross=0.010599
+records_verified: 4096 (0 schema errors, 0 bound violations)
+  shard=0 n= 32 rows=1024 Y_mean=0.9062 (z=-1.22) Y_med=0.0827 Y_var=4.6174/6.0994 near_zero=231/1024 amb_mean=0.7360 amb_med=0.3953 amb_iqr=[0.2694,0.6912] amb_max=14.9455 prist_share_med=0.8775 max_part=1.0e-06 max_amb_rel=6.23e-06
+  shard=1 n= 64 rows=1024 Y_mean=1.0566 (z=+1.04) Y_med=0.4268 Y_var=3.5251/3.0497 near_zero=37/1024 amb_mean=0.8172 amb_med=0.5015 amb_iqr=[0.3505,0.8457] amb_max=14.4795 prist_share_med=0.6003 max_part=1.0e-06 max_amb_rel=7.07e-06
+  shard=2 n=128 rows=1024 Y_mean=0.9943 (z=-0.15) Y_med=0.5941 Y_var=1.4062/1.5248 near_zero=4/1024 amb_mean=0.7762 amb_med=0.5855 amb_iqr=[0.4182,0.9065] amb_max=6.0433 prist_share_med=0.4914 max_part=1.0e-06 max_amb_rel=6.24e-06
+  shard=3 n=256 rows=1024 Y_mean=0.9580 (z=-1.54) Y_med=0.7329 Y_var=0.6680/0.7624 near_zero=0/1024 amb_mean=0.7484 amb_med=0.6331 amb_iqr=[0.4748,0.8983] amb_max=3.3056 prist_share_med=0.4269 max_part=1.0e-06 max_amb_rel=6.51e-06
+tamper_tests_rejected: 12/12

@@ -1,0 +1,105 @@
+{
+  "schema": "pc-candidate-v1",
+  "problem_id": "PC-013786",
+  "title": "Exact analytical moments, discretization audit, and 4,096-replica verification of the conditional axion minicluster stream-overlap model",
+  "status": "partially_resolved",
+  "contribution_type": "exact_stochastic_moments_discretization_audit_and_synthetic_ensemble_verification",
+  "arithmetic": "exact_python_fractions_and_stdlib_math_zero_external_dependencies",
+  "analytical_results": {
+    "E_pristine": "11/40 (0.275)",
+    "E_bound": "9/40 (0.225)",
+    "E_stripped": "1/2 (0.500)",
+    "E_ambient": "31/40 (0.775)",
+    "Var_pristine": "49/4800",
+    "Var_stripped": "49/2400",
+    "E_stripped_sq": "649/2400",
+    "periodic_truncation_erfc_arg": 17.67767,
+    "E_Y2": 196.1805709,
+    "Var_Y1": 195.1805709,
+    "offdiagonal_share_of_E_Y2": 0.9517,
+    "dx_over_wmin": 0.625,
+    "p_cross": 0.010599,
+    "exact_ambient_variance_formula": "49/4800 + (649/2400) * (195.1805709 / n)"
+  },
+  "results_audit": {
+    "files": [
+      "results_0.json.gz",
+      "results_1.json.gz",
+      "results_2.json.gz",
+      "results_3.json.gz"
+    ],
+    "records_verified": 4096,
+    "schema_errors": 0,
+    "bound_violations": 0,
+    "datasets": [
+      {
+        "file": "results_0.json.gz",
+        "streams": 32,
+        "rows": 1024,
+        "Y_mean": 0.9062,
+        "Y_median": 0.0827,
+        "Y_var_emp": 4.6174,
+        "Y_var_theo": 6.0994,
+        "near_zero_count": 231,
+        "amb_mean": 0.736,
+        "amb_median": 0.3953,
+        "pristine_share_median": 0.8775
+      },
+      {
+        "file": "results_1.json.gz",
+        "streams": 64,
+        "rows": 1024,
+        "Y_mean": 1.0566,
+        "Y_median": 0.4268,
+        "Y_var_emp": 3.5251,
+        "Y_var_theo": 3.0497,
+        "near_zero_count": 37,
+        "amb_mean": 0.8172,
+        "amb_median": 0.5015,
+        "pristine_share_median": 0.6003
+      },
+      {
+        "file": "results_2.json.gz",
+        "streams": 128,
+        "rows": 1024,
+        "Y_mean": 0.9943,
+        "Y_median": 0.5941,
+        "Y_var_emp": 1.4062,
+        "Y_var_theo": 1.5248,
+        "near_zero_count": 4,
+        "amb_mean": 0.7762,
+        "amb_median": 0.5855,
+        "pristine_share_median": 0.4914
+      },
+      {
+        "file": "results_3.json.gz",
+        "streams": 256,
+        "rows": 1024,
+        "Y_mean": 0.958,
+        "Y_median": 0.7329,
+        "Y_var_emp": 0.668,
+        "Y_var_theo": 0.7624,
+        "near_zero_count": 0,
+        "amb_mean": 0.7484,
+        "amb_median": 0.6331,
+        "pristine_share_median": 0.4269
+      }
+    ],
+    "cosmological_f_amb_claimed": false,
+    "scope_note": "Synthetic conditional stream-overlap ensemble with imposed abundances and widths; full Milky Way N-body/tidal evolution remains open."
+  },
+  "verification": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 bash verify.sh",
+    "check_output_sha256": "7cd87f18cff1f9f3d9944edef4316456c91c5c31f8c6de71753ee189683d436c",
+    "byte_identical_two_runs": true,
+    "tamper_tests_rejected": 12,
+    "tamper_tests_total": 12
+  },
+  "literature_references": [
+    "https://arxiv.org/abs/2311.17367",
+    "https://arxiv.org/abs/2603.03433",
+    "https://arxiv.org/abs/2411.16166",
+    "https://arxiv.org/abs/2605.28005",
+    "https://arxiv.org/abs/2611.35263"
+  ]
+}
